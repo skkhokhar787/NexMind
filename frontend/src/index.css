@@ -1,0 +1,111 @@
+@import "@fontsource-variable/inter/index.css";
+@import "tailwindcss";
+
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+@theme {
+  --font-sans: "Inter Variable", sans-serif;
+  --color-canvas: #100f23;
+  --color-panel: #1c1b37;
+  --color-field: #14132b;
+  --color-line: #383657;
+  --color-ink: #f7f6ff;
+  --color-muted: #b4b2ce;
+  --color-accent: #b6abff;
+  --color-primary: #6554eb;
+}
+
+:root { color-scheme: dark; }
+
+/* Scale the landing page's rem-based dimensions together on large displays.
+   The shorter constraint keeps the artwork in proportion on wide or tall screens. */
+:root:has(.landing-page) {
+  font-size: clamp(100%, min(1.2vw, 1.35dvh), 225%);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --color-canvas: #f6f6ff;
+  --color-panel: #ffffff;
+  --color-field: #f6f6fc;
+  --color-line: #dfdef0;
+  --color-ink: #1b1940;
+  --color-muted: #605e79;
+  --color-accent: #5540d4;
+  --color-primary: #5743db;
+}
+
+@layer base {
+  :root {
+    --scroll-thumb: color-mix(in srgb, var(--color-muted) 65%, transparent);
+  }
+
+  @supports selector(::-webkit-scrollbar) {
+    ::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    ::-webkit-scrollbar-track,
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      border: 2px solid transparent;
+      border-radius: 999px;
+      background: var(--scroll-thumb) padding-box;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: var(--color-accent);
+    }
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scroll-thumb) transparent;
+    }
+  }
+}
+
+@layer components {
+  .icon-button {
+    @apply inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted hover:bg-accent/10 hover:text-ink;
+  }
+  .primary-button {
+    @apply flex items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-white shadow-md shadow-indigo-950/10 hover:bg-indigo-700;
+  }
+  .markdown {
+    @apply space-y-3 leading-7 wrap-anywhere;
+    & :is(h1,h2,h3,h4) { @apply mt-5 text-lg font-semibold; }
+    & ul { @apply list-disc pl-6; }
+    & ol { @apply list-decimal pl-6; }
+    & pre { @apply overflow-auto rounded-xl bg-field p-4 text-sm; }
+    & :not(pre) > code { @apply rounded bg-accent/10 px-1 text-sm; }
+    & a { @apply text-accent underline; }
+    & blockquote { @apply border-l-2 border-accent pl-4 text-muted; }
+    & table { @apply block overflow-x-auto; }
+    & :is(th,td) { @apply border border-line px-3 py-2 text-left; }
+  }
+}
+
+
+
+@media (prefers-reduced-motion: no-preference) {
+  .nexmind-float { animation: float-assistant 5s ease-in-out infinite; }
+  .nexmind-eyes {
+    transform-origin: center;
+    transform-box: fill-box;
+    animation: blink 6s infinite;
+  }
+}
+
+@keyframes float-assistant {
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes blink {
+  0%, 46%, 50%, 100% { transform: scaleY(1); }
+  48% { transform: scaleY(.1); }
+}
+
+
