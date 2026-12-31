@@ -1,0 +1,45 @@
+services:
+  backend:
+    image: nexmind-backend:local
+    build:
+      context: ./backend
+
+    container_name: nexmind_backend
+    restart: unless-stopped
+
+    env_file:
+      - ./backend/.env
+
+    environment:
+      DB_HOST: nexmind_mysql
+      GOOGLE_APPLICATION_CREDENTIALS: /run/secrets/firebase-service-account.json
+
+    volumes:
+      - ./backend/firebase-service-account.json:/run/secrets/firebase-service-account.json:ro
+
+    expose:
+      - "5003"
+
+    networks:
+      - nexmind_network
+
+  frontend:
+    image: nexmind-frontend:local
+    build:
+      context: ./frontend
+
+    container_name: nexmind_frontend
+    restart: unless-stopped
+
+    ports:
+      - "192.168.100.201:4173:80"
+
+    depends_on:
+      - backend
+
+    networks:
+      - nexmind_network
+
+networks:
+  nexmind_network:
+    external: true
