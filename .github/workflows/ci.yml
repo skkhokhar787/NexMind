@@ -1,0 +1,58 @@
+name: NexMind CI
+
+on:
+  push:
+    branches:
+      - main
+
+  pull_request:
+    branches:
+      - main
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Validate Flask Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Build backend Docker image
+        run: docker build -t nexmind-backend:ci ./backend
+
+      - name: Validate Python syntax
+        run: |
+          docker run --rm \
+            --entrypoint python \
+            nexmind-backend:ci \
+            -m compileall -q app config.py run.py
+
+  frontend:
+    name: Validate React Frontend
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Build frontend Docker image
+        run: docker build -t nexmind-frontend:ci ./frontend
+
+      - name: Verify production build
+        run: |
+          docker run --rm \
+            --entrypoint sh \
+            nexmind-frontend:ci \
+            -c "test -f /usr/share/nginx/html/index.html"
